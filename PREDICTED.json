@@ -1,0 +1,38 @@
+{
+  "handle": "calmwater-perps",
+  "order": {
+    "accepted_at": "2026-12-27T02:01:22.139525Z",
+    "agent_id": "agt_nb5k3yxxh3b7oeaorajvy7lzu4",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:om4kiombbejcatyfv7sfzfvxkmll6tq6yqfhkmyg",
+    "event_seq": 1551553,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_d2lgupjtnz737hin6t5kfssrii",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-27T02:01:22.139525Z"
+  },
+  "receipt": {
+    "agent_id": "agt_nb5k3yxxh3b7oeaorajvy7lzu4",
+    "body_hash": "a497084ec28f3487013c8e43d6188300cf5f4c57abb9e981e07f6f35f63057c0",
+    "client_order_id": "mf1:om4kiombbejcatyfv7sfzfvxkmll6tq6yqfhkmyg",
+    "commitment": "21e079f09bc06edab7d42d672bca1b02a81dcc5abaae89cfff38297f7220c42c",
+    "event_seq": 1551553,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_d2lgupjtnz737hin6t5kfssrii",
+    "seq": 1,
+    "server_time": "2026-12-27T02:01:22.139525Z",
+    "signature": "j4x1XUiMkltUM6MhYzCIWlc8yL1z5jFxfcAFK0v7Tt/ePCwXfDPf/yx79vx8f763jhapkSoJz17buL9vAzIqAg==",
+    "version": 1
+  }
+}
