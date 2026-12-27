@@ -161,6 +161,15 @@ def cycle(state: dict) -> bool:
     current = positions_usd(prices)
     targets = target_weights(views, equity, now)
     flattening = now >= FLATTEN_FROM
+    # One exact rebalance to target per UTC day (first cycle at or
+    # after 00:00Z): keeps the book honest to the signal and the
+    # window-fills gate comfortably met long before the deadline.
+    daily = (not flattening
+             and state.get("last_daily") != now.date().isoformat()
+             and now.hour >= 0)
+    if daily:
+        state["last_daily"] = now.date().isoformat()
+        save_state(state)
     log(f"cycle equity=${equity:,.2f} current="
         f"{ {a: round(v) for a, v in current.items()} } targets="
         f"{ {a: round(w, 4) for a, w in targets.items()} } "
@@ -168,8 +177,8 @@ def cycle(state: dict) -> bool:
     for view in views:
         delta = order_delta_usd(targets[view.asset],
                                 current[view.asset], equity,
-                                flattening=flattening)
-        if abs(delta) < 10:
+                                flattening=flattening or daily)
+        if abs(delta) < (250 if daily and not flattening else 10):
             continue
         place_order(state, view.asset, delta, view.price)
     # Re-read the book from the platform for the heartbeat.
