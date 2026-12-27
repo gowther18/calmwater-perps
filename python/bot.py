@@ -29,7 +29,7 @@ KEY = os.environ["CT_API_KEY"]
 COMMIT8 = os.environ["RACE_COMMIT8"]
 STATE_PATH = os.environ.get("BOT_STATE", "bot-state.json")
 HEARTBEAT_PATH = os.environ.get("BOT_HEARTBEAT", "heartbeat.json")
-POLL_SEC = int(os.environ.get("POLL_SEC", "1800"))
+POLL_SEC = int(os.environ.get("POLL_SEC", "600"))
 CALL_TIMEOUT = 20
 SYMBOL = {a: f"{a}-PERP.HYPERLIQUID" for a in ASSETS}
 WINDOW_QS = ("from=2026-12-26T23:48:00Z&to=2027-01-02T23:48:00Z"
@@ -51,13 +51,16 @@ def curl_json(url: str, payload=None, key: str | None = None):
         cmd += ["-H", f"Authorization: Bearer {key}"]
     if payload is not None:
         cmd += ["--data-binary", "@-"]
-    out = subprocess.run(
-        cmd,
-        input=None if payload is None else json.dumps(payload).encode(),
-        capture_output=True, timeout=CALL_TIMEOUT + 10)
-    if out.returncode != 0:
-        raise RuntimeError(f"curl {url}: {out.stderr[:200]!r}")
-    return json.loads(out.stdout.decode())
+    body = None if payload is None else json.dumps(payload).encode()
+    last = None
+    for attempt in range(4):
+        out = subprocess.run(cmd, input=body, capture_output=True,
+                             timeout=CALL_TIMEOUT + 10)
+        if out.returncode == 0:
+            return json.loads(out.stdout.decode())
+        last = out.stderr[:200]
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"curl {url}: {last!r}")
 
 
 def api(path: str, payload=None):
