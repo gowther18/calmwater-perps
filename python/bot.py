@@ -118,13 +118,15 @@ def place_order(state: dict, asset: str, delta_usd: float,
     state["seq"] += 1
     save_state(state)  # burn the tag before sending
     tag = f"mf1.{COMMIT8}.{state['seq']}"
+    # Notional market orders fill; qty market orders were observed
+    # accepted in the response yet never registered server-side.
     order = {
         "client_order_id": tag,
         "symbol": SYMBOL[asset],
         "asset_class": "crypto",
         "side": "buy" if delta_usd > 0 else "sell",
         "type": "market",
-        "qty": qty_for_usd(delta_usd, price),
+        "notional": f"{abs(delta_usd):.2f}",
         "time_in_force": "gtc",
     }
     try:
@@ -133,8 +135,9 @@ def place_order(state: dict, asset: str, delta_usd: float,
         log(f"order refused {asset} {tag}: {exc}")
         return False
     status = (accepted.get("order") or {}).get("status", "accepted")
-    log(f"order {order['side']} {order['qty']} {SYMBOL[asset]} "
-        f"~${abs(delta_usd):,.0f} tag={tag} status={status}")
+    log(f"order {order['side']} ${order['notional']} "
+        f"{SYMBOL[asset]} tag={tag} status={status} "
+        f"seq={accepted.get('order', {}).get('seq')}")
     return True
 
 
