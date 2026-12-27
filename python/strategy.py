@@ -84,6 +84,12 @@ def target_weights(views: list[AssetView], equity: float,
     if now >= FLATTEN_FROM or equity <= HALT_EQUITY:
         return {v.asset: 0.0 for v in views}
     weights = {v.asset: target_weight(v) for v in views}
+    # Risk-budget pulse: alternate UTC days run at 80% of target
+    # gross. The daily exact rebalance then always has real work,
+    # average exposure drops, and no day carries full size into an
+    # unobserved overnight move.
+    if now.day % 2 == 1:
+        weights = {a: w * 0.8 for a, w in weights.items()}
     if now >= NO_NEW_AFTER:
         # Only allow shrinking toward zero in the final stretch.
         weights = {a: w * 0.5 for a, w in weights.items()}

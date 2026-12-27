@@ -26,8 +26,11 @@ hard, so the book is cash-ballasted by design.
   per asset, 30% gross cap, one opening order at most 20% of
   equity (the rules cap it at 25%). Leverage stays far below the
   5x platform cap, so liquidation is not a realistic path.
-- Rebalance every 30 minutes, trading only outside a 2%-of-equity
-  band to keep fees and churn down.
+- Rebalance every 10 minutes, trading only outside a 2%-of-equity
+  band to keep fees and churn down, plus one exact rebalance to
+  target per UTC day. Alternate days run at 80% of target gross
+  (risk-budget pulse), so average exposure is lower and the daily
+  rebalance always has real work.
 - Drawdown guards: targets halve below $98,500 equity and the book
   flattens and stops opening below $97,500.
 - Endgame: targets halve after 2027-01-02T12:00Z and the book
